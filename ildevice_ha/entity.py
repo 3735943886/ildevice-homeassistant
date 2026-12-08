@@ -353,9 +353,10 @@ class IlEvent(IlEntity, EventEntity):
         )
 
     @callback
-    def _occurred(self, kind: str) -> None:
+    def _occurred(self, kind: str, data: Mapping[str, Any]) -> None:
+        # an occurrence's data are the attributes of that event (il.md V-6); the next one does not inherit them
         if kind in self._attr_event_types:
-            self._trigger_event(kind)
+            self._trigger_event(kind, dict(data) or None)
             self.async_write_ha_state()
 
 
@@ -744,10 +745,20 @@ class IlLock(IlEntity, LockEntity):
         return _is(self._v("lock_state"), "open")
 
     async def async_lock(self, **kwargs: Any) -> None:
-        await self._write("locked", True)
+        await self._operate("lock", True)
 
     async def async_unlock(self, **kwargs: Any) -> None:
-        await self._write("locked", False)
+        await self._operate("unlock", False)
+
+    async def _operate(self, trigger: str, locked: bool) -> None:
+        """Lock or unlock by the action's trigger, else by writing `locked` (K-9). Home Assistant's lock
+        always offers both, so an action the lock has no way to do fails and nothing is sent."""
+        if self._has(trigger):
+            await self._write(trigger)
+        elif (prop := self._slot_prop("locked")) is not None and prop.writable:
+            await self._write("locked", locked)
+        else:
+            raise ServiceValidationError(f"{self.dev.desc.display_name} cannot be {trigger}ed from here")
 
     async def async_open(self, **kwargs: Any) -> None:
         await self._write("unlatch")

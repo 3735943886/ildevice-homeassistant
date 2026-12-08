@@ -25,7 +25,7 @@ class Sink:
     async def ready(self, dev, known): self.calls.append(("ready", dev.desc.id, known is not None))
     async def removed(self, dev): self.calls.append(("removed", dev.desc.id))
     def values_changed(self, dev): self.calls.append(("values", dict(dev.values), dev.online))
-    def event(self, dev, prop, kind): self.calls.append(("event", prop, kind))
+    def event(self, dev, prop, kind, data): self.calls.append(("event", prop, kind, *([dict(data)] if data else [])))
     def rejected(self, dev, data): self.calls.append(("rejected", data))
 
 
@@ -79,6 +79,26 @@ async def test_a_retained_descriptor_is_seen_by_a_late_consumer_and_a_retained_e
     assert ("ready", "d1", False) in sink.calls and not [c for c in sink.calls if c[0] == "event"]
     await bus.publish("il/d1/click", "single", 1, False)                # a live one
     assert ("event", "click", "single") in sink.calls
+
+
+async def test_an_event_that_declares_data_is_a_json_object_and_carries_only_declared_fields():
+    doc = {"il": 0, "id": "d1", "kind": "lock", "props": {
+        "activity": {"type": "event", "options": ["locked", "unlocked"], "data": {
+            "method": {"type": "select", "options": ["code", "fingerprint"]},
+            "user": {"type": "text"}, "slot": {"type": "number"}}}}}
+    bus, sink, _, _ = await make()
+    await publish_descriptor(bus, doc)
+    await bus.publish("il/d1/activity", json.dumps(
+        {"kind": "unlocked", "data": {"method": "fingerprint", "user": "Mum", "slot": 3.0, "pin": "1234"}}), 1, False)
+    await bus.publish("il/d1/activity", '{"kind": "locked"}', 1, False)
+    await bus.publish("il/d1/activity", json.dumps({"kind": "locked", "data": {"user": "", "slot": "3"}}), 1, False)
+    await bus.publish("il/d1/activity", "unlocked", 1, False)          # not the object form: not an occurrence
+    await bus.publish("il/d1/activity", '{"data": {}}', 1, False)       # no kind
+    assert [c for c in sink.calls if c[0] == "event"] == [
+        ("event", "activity", "unlocked", {"method": "fingerprint", "user": "Mum", "slot": 3}),
+        ("event", "activity", "locked"),
+        ("event", "activity", "locked"),
+    ]
 
 
 async def test_a_new_descriptor_replaces_and_an_identical_one_is_ignored():

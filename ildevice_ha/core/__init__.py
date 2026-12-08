@@ -6,12 +6,12 @@ consumer. `plan.py` says *what* entities a device becomes; the integration's pla
 turn each `EntitySpec` into a real entity.
 """
 
-from .descriptor import Descriptor, DescriptorError, Prop, Requires, parse_descriptor
+from .descriptor import Descriptor, DescriptorError, Field, Prop, Requires, parse_descriptor
 from .model import Device, IlModel, Sink, parse_aliases
 from .plan import EntitySpec, plan_entities
 from .topics import Topics, resolve_topics
 from .transport import CallLater, Message, Transport
-from .values import decode_value, encode_command, time_of_day
+from .values import decode_event, decode_value, encode_command, time_of_day
 
 __all__ = [
     "CallLater",
@@ -19,6 +19,7 @@ __all__ = [
     "DescriptorError",
     "Device",
     "EntitySpec",
+    "Field",
     "IlModel",
     "Message",
     "Prop",
@@ -26,6 +27,7 @@ __all__ = [
     "Sink",
     "Topics",
     "Transport",
+    "decode_event",
     "decode_value",
     "encode_command",
     "parse_aliases",

@@ -914,6 +914,58 @@ async def test_a_lock_shows_its_states_between(hass, mqtt_mock):
         assert hass.states.get(lid).state == expected
 
 
+ZB_LOCK = {"il": 0, "id": "zb1", "kind": "lock", "class": "door_lock", "label": "Front door", "props": {
+    "available": {"type": "binary", "role": "available"},
+    "locked": {"type": "binary", "role": "locked"},
+    "lock_state": {"type": "select", "role": "lock_state", "options": ["locked", "unlocked", "jammed"]},
+    "unlock": {"type": "trigger", "role": "unlock"},
+    "activity": {"type": "event", "options": ["locked", "unlocked"], "data": {
+        "method": {"type": "select", "options": ["code", "fingerprint", "remote"]},
+        "user": {"type": "text"}}}}}
+
+
+async def test_a_lock_that_only_unlocks_is_a_lock_that_refuses_to_lock(hass, mqtt_mock):
+    """K-9: an `unlock` trigger makes a lock of a read-only `locked`; locking is not sent anywhere."""
+    from homeassistant.exceptions import ServiceValidationError
+
+    await setup(hass)
+    announce(hass, ZB_LOCK)
+    await hass.async_block_till_done()
+    for prop, payload in (("available", "true"), ("locked", "true"), ("lock_state", "locked")):
+        async_fire_mqtt_message(hass, f"il/zb1/{prop}", payload)
+    await hass.async_block_till_done()
+    lid = entity_id(hass, "lock", "zb1-lock")
+    assert hass.states.get(lid).state == "locked"
+    assert er.async_get(hass).async_get_entity_id("binary_sensor", DOMAIN, "zb1-locked") is None
+    assert er.async_get(hass).async_get_entity_id("button", DOMAIN, "zb1-unlock") is None
+
+    await hass.services.async_call("lock", "unlock", {"entity_id": lid}, blocking=True)
+    assert_published(mqtt_mock, "il/zb1/unlock/set", "")
+    mqtt_mock.async_publish.reset_mock()
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call("lock", "lock", {"entity_id": lid}, blocking=True)
+    assert not mqtt_mock.async_publish.call_args_list
+
+
+async def test_an_events_data_are_the_attributes_of_that_occurrence(hass, mqtt_mock, freezer):
+    await setup(hass)
+    announce(hass, ZB_LOCK)
+    await hass.async_block_till_done()
+    async_fire_mqtt_message(hass, "il/zb1/available", "true")
+    eid = entity_id(hass, "event", "zb1-activity")
+    async_fire_mqtt_message(hass, "il/zb1/activity", json.dumps(
+        {"kind": "unlocked", "data": {"method": "fingerprint", "user": "Mum", "token": "secret"}}))
+    await hass.async_block_till_done()
+    attrs = hass.states.get(eid).attributes
+    assert (attrs["event_type"], attrs["method"], attrs["user"]) == ("unlocked", "fingerprint", "Mum")
+    assert "token" not in attrs                                    # only declared fields
+    freezer.tick(timedelta(seconds=1))
+    async_fire_mqtt_message(hass, "il/zb1/activity", '{"kind": "locked"}')
+    await hass.async_block_till_done()
+    attrs = hass.states.get(eid).attributes
+    assert attrs["event_type"] == "locked" and "user" not in attrs  # the next occurrence does not inherit them
+
+
 # ---- several hubs: one entry per topic prefix ------------------------------------------
 
 

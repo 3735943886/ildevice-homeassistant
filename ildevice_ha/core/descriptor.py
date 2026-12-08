@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
 # The value types of the IL. A property of any other type is skipped, not an error.
 TYPES = ("binary", "number", "select", "text", "trigger", "event", "image")
+# The types a field of an event's `data` may have (il.md P-9).
+FIELD_TYPES = ("binary", "number", "select", "text")
 DEFAULT_CONTENT_TYPE = "image/png"
 SERIES = ("gauge", "counter")
 CATEGORIES = ("diagnostic", "config")
+_FIELD_NAME = re.compile(r"[a-z0-9_]+")
 
 
 class DescriptorError(ValueError):
@@ -34,6 +38,18 @@ class Requires:
 
 
 @dataclass(frozen=True)
+class Field:
+    """One field of an event's `data`: a value an occurrence may carry (il.md P-9, V-6)."""
+
+    name: str
+    type: str
+    options: tuple[str, ...] = ()
+    unit: str | None = None
+    klass: str | None = None
+    label: str | None = None
+
+
+@dataclass(frozen=True)
 class Prop:
     name: str
     type: str
@@ -51,6 +67,8 @@ class Prop:
     series: str | None = None  # "gauge" (default) or "counter"
     category: str | None = None  # "diagnostic" | "config" | None
     content_type: str | None = None  # an image's media type (`image/png`, `image/jpeg`, ...)
+    data: dict[str, Field] | None = None
+    """An event's declared `data` fields; `None` when it declares none (its occurrences are then bare kinds)."""
     x_mqtt: dict[str, str] = field(default_factory=dict)
 
     @property
@@ -126,6 +144,36 @@ def _content_type(doc: dict) -> str | None:
     return value.lower() if value and value.lower().startswith("image/") else DEFAULT_CONTENT_TYPE
 
 
+def _options(value: Any) -> tuple[str, ...]:
+    return tuple(o for o in value if isinstance(o, str)) if isinstance(value, list) else ()
+
+
+def _field(name: Any, doc: Any) -> Field | None:
+    if not isinstance(name, str) or not _FIELD_NAME.fullmatch(name):
+        return None
+    if not isinstance(doc, dict) or doc.get("type") not in FIELD_TYPES:
+        return None
+    options = _options(doc.get("options")) if doc["type"] == "select" else ()
+    if doc["type"] == "select" and not options:
+        return None
+    return Field(
+        name=name,
+        type=doc["type"],
+        options=options,
+        unit=_unit(doc.get("unit")) if doc["type"] == "number" else None,
+        klass=_opt_str(doc.get("class")),
+        label=_opt_str(doc.get("label")),
+    )
+
+
+def _data(doc: dict) -> dict[str, Field] | None:
+    """An event's `data`: the fields it declares (a field that is not a usable one is skipped)."""
+    raw = doc.get("data")
+    if doc["type"] != "event" or not isinstance(raw, dict):
+        return None
+    return {f.name: f for name, body in raw.items() if (f := _field(name, body)) is not None}
+
+
 def _str_map(value: Any) -> dict[str, str]:
     if not isinstance(value, dict):
         return {}
@@ -135,7 +183,6 @@ def _str_map(value: Any) -> dict[str, str]:
 def _parse_prop(name: str, doc: Any) -> Prop | None:
     if not isinstance(doc, dict) or doc.get("type") not in TYPES:
         return None
-    options = doc.get("options")
     return Prop(
         name=name,
         type=doc["type"],
@@ -147,12 +194,13 @@ def _parse_prop(name: str, doc: Any) -> Prop | None:
         min=_opt_num(doc.get("min")),
         max=_opt_num(doc.get("max")),
         step=_opt_num(doc.get("step")),
-        options=tuple(o for o in options if isinstance(o, str)) if isinstance(options, list) else (),
+        options=_options(doc.get("options")),
         label=_opt_str(doc.get("label")),
         klass=_opt_str(doc.get("class")),
         series=_one_of(doc.get("series"), SERIES),
         category=_one_of(doc.get("category"), CATEGORIES),
         content_type=_content_type(doc),
+        data=_data(doc),
         x_mqtt=_str_map(doc.get("x-mqtt")),
     )
 

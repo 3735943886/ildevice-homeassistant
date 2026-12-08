@@ -10,7 +10,7 @@ import json
 import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 from .descriptor import Descriptor, Prop, parse_descriptor
 from .plan import EntitySpec, availability_prop, plan_entities
@@ -26,7 +26,7 @@ from .topics import (
     state_topic,
 )
 from .transport import CallLater, Message, Transport, Unsubscribe, text
-from .values import decode_value
+from .values import decode_event, decode_value
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -105,8 +105,8 @@ class Sink(Protocol):
     def values_changed(self, dev: Device) -> None:
         """A value, the availability or the producer's presence changed."""
 
-    def event(self, dev: Device, prop: str, kind: str) -> None:
-        """One occurrence of an `event` property."""
+    def event(self, dev: Device, prop: str, kind: str, data: Mapping[str, Any]) -> None:
+        """One occurrence of an `event` property, with its data (empty when it carries none)."""
 
     def rejected(self, dev: Device, data: dict) -> None:
         """The producer refused a command."""
@@ -277,9 +277,9 @@ class IlModel:
             if prop.type == "event":
                 # every message is one occurrence; a retained one is an old occurrence the broker
                 # replays on (re)subscribe, not a new one
-                kind = text(msg.payload).strip()
-                if kind and not msg.retain:
-                    self.sink.event(dev, name, kind)
+                occurrence = None if msg.retain else decode_event(prop, msg.payload)
+                if occurrence is not None:
+                    self.sink.event(dev, name, *occurrence)
                 return
             value = decode_value(prop, msg.payload)
             if value is None:
