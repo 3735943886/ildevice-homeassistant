@@ -53,7 +53,7 @@ it becomes, and the MQTT messages for commands.
   | `fan` | `fan` (`fan_speed`, or `speed` when the device takes a percentage; `oscillate`, `direction`) | `on` |
   | `light` | `light`; modes follow from `brightness`, `color_temperature`, `color` | `on` |
   | `cover` | `cover` | `position`, `open` or `close` |
-  | `lock` | `lock` | writable `locked` |
+  | `lock` | `lock` | writable `locked`, or a `lock` or `unlock` trigger |
   | `valve` | `valve` | writable `opened` |
   | `siren` | `siren` | `on` |
   | `alarm` | `alarm_control_panel` | see `il.md` |
@@ -62,7 +62,9 @@ it becomes, and the MQTT messages for commands.
   A cover without `open` / `close` moves by writing `position` 100 / 0. A cover is closed when its
   `position` is 0, or else when its `cover_state` is `closed`; `cover_state` also says opening and
   closing. A lock shows `lock_state` (locking, unlocking, jammed, open) when it has one. A lock or valve that is not
-  writable stays a plain binary sensor: a role never implies control.
+  writable stays a plain binary sensor: a role never implies control. A lock with a `lock` or `unlock` trigger is a
+  lock whatever its `locked` is, and locks and unlocks with them; an action it has neither for (a door lock that
+  locks itself has no `lock`) is refused with an error and nothing is sent.
 - Every other property is a plain entity chosen by its type: `sensor` / `binary_sensor` /
   `switch` / `number` / `select` / `text` / `button` / `event` / `image`. `class`, `series` and `category`
   become `device_class`, `state_class` and `entity_category`; a property with no device class gets
@@ -71,6 +73,10 @@ it becomes, and the MQTT messages for commands.
   the picture itself as raw bytes, retained, of the descriptor's `content_type` (`image/png` when
   absent); each message is a new picture, and an empty payload clears it. `image` is not yet a type
   of the ildevice specification: a consumer that does not know it skips the property.
+- An `event` that declares `data` sends each occurrence as a JSON object `{"kind", "data"}`; the declared
+  fields of its data become the attributes of that occurrence on the `event` entity (who unlocked a door,
+  and how), next to `event_type`. Undeclared fields and values of the wrong type are dropped, and the next
+  occurrence does not keep them.
 - An integration embedding the hub can translate its entities in its own translations. An entity's
   translation key is the slug of the name the descriptor gives, its label or the property name made
   readable (`Cycle energy` → `cycle_energy`), since drivers label one property differently; a

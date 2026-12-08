@@ -1,5 +1,6 @@
 """The language-neutral conformance vectors of the ildevice repository (../ildevice/vectors, or $ILDEVICE)."""
 
+import base64
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from ildevice_ha.core import (
+    decode_event,
     decode_value,
     encode_command,
     parse_descriptor,
@@ -35,7 +37,25 @@ def prop(type_):
 @pytest.mark.parametrize("case", load("wire-values.json")["state_decode"] if VECTORS.is_dir() else [],
                          ids=lambda c: f"{c['type']}:{c['payload']!r}")
 def test_state_payloads_decode_as_the_vectors_say(case):
+    if case["type"] == "image":
+        # the vector writes the bytes as base64; MQTT carries the bytes themselves (M-15)
+        payload = base64.b64decode(case["payload"])
+        want = base64.b64decode(case["value"]) if case["value"] is not None else None
+        assert decode_value(prop("image"), payload) == want
+        return
     assert decode_value(prop(case["type"]), case["payload"]) == case["value"]
+
+
+@pytest.mark.parametrize("case", [c for c in load("wire-values.json")["state_encode"] if c["type"] == "event"]
+                         if VECTORS.is_dir() else [], ids=lambda c: c["payload"])
+def test_event_occurrences_decode_as_the_vectors_say(case):
+    if case.get("data"):
+        value = case["value"]
+        fields = {name: {"type": "text"} for name in value.get("data", {})}
+        desc = parse_descriptor({"id": "d", "props": {"e": {"type": "event", "options": [value["kind"]], "data": fields}}})
+        assert decode_event(desc.props["e"], case["payload"]) == (value["kind"], value.get("data", {}))
+    else:
+        assert decode_event(prop("event"), case["payload"]) == (case["value"], {})
 
 
 @pytest.mark.parametrize("case", load("wire-values.json")["write_encode"] if VECTORS.is_dir() else [],

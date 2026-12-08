@@ -4,7 +4,8 @@ What the messages mean is `core.model.IlModel`'s business; this class is its `Si
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
+from typing import Any
 
 from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
@@ -29,7 +30,7 @@ def signal(device_id: str) -> str:
 
 
 def event_signal(device_id: str, prop: str) -> str:
-    """One dispatch per occurrence of an `event` property; the argument is its kind."""
+    """One dispatch per occurrence of an `event` property; the arguments are its kind and data."""
     return f"{DOMAIN}_event_{device_id}_{prop}"
 
 
@@ -157,8 +158,8 @@ class IlHub:
     def values_changed(self, dev: Device) -> None:
         async_dispatcher_send(self.hass, signal(dev.desc.id))
 
-    def event(self, dev: Device, prop: str, kind: str) -> None:
-        async_dispatcher_send(self.hass, event_signal(dev.desc.id, prop), kind)
+    def event(self, dev: Device, prop: str, kind: str, data: Mapping[str, Any]) -> None:
+        async_dispatcher_send(self.hass, event_signal(dev.desc.id, prop), kind, data)
 
     def rejected(self, dev: Device, data: dict) -> None:
         self.hass.bus.async_fire(EVENT_COMMAND_REJECTED, data)

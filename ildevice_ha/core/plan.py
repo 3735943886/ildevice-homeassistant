@@ -59,8 +59,9 @@ class _Composite:
     needs: tuple[str, ...] = ()
     needs_any: tuple[str, ...] = ()
     """At least one of these must be present."""
-    writable: str | None = None
-    """A role that must be writable: a role never implies control, so a read-only lock is a binary sensor."""
+    operated_by: tuple[str, ...] = ()
+    """At least one of these must be present and writable: a role never implies control, so a read-only
+    lock is a binary sensor (K-6), but a lock with a `lock` or `unlock` trigger is a lock (K-9)."""
 
 
 _CLIMATE_ROLES = (
@@ -79,9 +80,11 @@ _COMPOSITES = {
     "cover": _Composite(
         "cover", ("position", "tilt", "cover_state", "open", "close", "stop"), needs_any=("position", "open", "close"),
     ),
-    "lock": _Composite("lock", ("locked", "lock_state", "unlatch"), writable="locked"),
+    "lock": _Composite(
+        "lock", ("locked", "lock_state", "unlatch", "lock", "unlock"), operated_by=("locked", "lock", "unlock"),
+    ),
     "siren": _Composite("siren", ("on",), needs=("on",)),
-    "valve": _Composite("valve", ("opened",), writable="opened"),
+    "valve": _Composite("valve", ("opened",), operated_by=("opened",)),
     "alarm": _Composite(
         "alarm_control_panel", ("alarm_state", "arm_home", "arm_away", "arm_night", "disarm"), needs=("alarm_state",),
     ),
@@ -100,7 +103,7 @@ _ROLE_TYPES = {
     "action": "select", "brightness": "number", "color_temperature": "number", "color": "text",
     "color_mode": "select", "position": "number", "tilt": "number", "cover_state": "select", "lock_state": "select",
     "open": "trigger", "close": "trigger", "stop": "trigger", "locked": "binary",
-    "unlatch": "trigger", "opened": "binary", "alarm_state": "select", "arm_home": "trigger",
+    "unlatch": "trigger", "lock": "trigger", "unlock": "trigger", "opened": "binary", "alarm_state": "select", "arm_home": "trigger",
     "arm_away": "trigger", "arm_night": "trigger", "disarm": "trigger", "vacuum_state": "select",
     "start": "trigger", "pause": "trigger", "return_home": "trigger", "locate": "trigger",
     "battery": "number",
@@ -205,7 +208,10 @@ def _composite_extra(platform: str, klass: str | None, by_role: Mapping[str, Pro
         case "cover":
             return {"device_class": _COVER_CLASSES.get(klass or "", klass)}
         case "lock":
-            return {"requires": by_role["locked"].requires}
+            # a writable `locked` is the lock's control, and its condition the whole entity's; a trigger's
+            # condition is checked when that action is asked for
+            locked = by_role.get("locked")
+            return {"requires": locked.requires if locked is not None and locked.writable else None}
         case "valve":
             return {"device_class": klass}
     return {}
@@ -225,7 +231,7 @@ def _composite(
         return None
     if rule.needs_any and not by_role.keys() & set(rule.needs_any):
         return None
-    if rule.writable and not (rule.writable in by_role and by_role[rule.writable].writable):
+    if rule.operated_by and not any(r in by_role and by_role[r].writable for r in rule.operated_by):
         return None
     slots = {r: by_role[r].name for r in rule.owns if r in by_role}
     key = key or rule.platform

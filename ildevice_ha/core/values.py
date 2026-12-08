@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Mapping
 from datetime import time
 from typing import Any
 
-from .descriptor import Prop
+from .descriptor import Field, Prop
 from .transport import text as payload_text
 
 _TRUE = ("true", "on", "1")
@@ -49,6 +50,43 @@ def decode_value(prop: Prop, payload: str | bytes | None) -> Any:
     if prop.type in ("select", "text"):
         return text
     return None  # a trigger never has a value
+
+
+def _field_value(field: Field, value: Any) -> Any:
+    """A value of an occurrence's data as its field's type, or `None` when it is not one."""
+    match field.type:
+        case "binary":
+            return value if isinstance(value, bool) else None
+        case "number":
+            if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+                return None
+            return int(value) if float(value).is_integer() else value
+        case _:  # select, text: a non-empty string (an unlisted select value is tolerated, V-3)
+            return value if isinstance(value, str) and value else None
+
+
+def decode_event(prop: Prop, payload: str | bytes | None) -> tuple[str, Mapping[str, Any]] | None:
+    """One occurrence of an `event` property as `(kind, data)`, or `None` when the payload is not
+    one. An event that declares `data` sends a JSON object `{kind, data?}` (il-mqtt.md M-16), one
+    that does not the bare kind. `data` keeps only the declared fields whose value fits their type."""
+    if payload is None:
+        return None
+    text = payload_text(payload).strip()
+    if prop.data is None:
+        return (text, {}) if text else None
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(doc, dict) or not isinstance(kind := doc.get("kind"), str) or not kind:
+        return None
+    raw = doc.get("data")
+    data = {}
+    if isinstance(raw, dict):
+        for name, field in prop.data.items():
+            if name in raw and (value := _field_value(field, raw[name])) is not None:
+                data[name] = value
+    return kind, data
 
 
 _TIME_OF_DAY = re.compile(r"(\d{1,2}):(\d{2})(?::(\d{2}))?")
