@@ -10,6 +10,7 @@ from ildevice_ha.core import (
     parse_descriptor,
     plan_entities,
     resolve_topics,
+    time_of_day,
 )
 from ildevice_ha.core.descriptor import Prop
 from ildevice_ha.core.plan import availability_prop
@@ -510,3 +511,23 @@ def test_descriptor_ids_are_extracted_from_supported_paths_only(topic, expected)
     from ildevice_ha.core.topics import descriptor_id
 
     assert descriptor_id(topic, "custom/thinq") == expected
+
+
+def test_a_writable_time_text_is_a_time_entity_and_a_read_only_one_stays_a_sensor():
+    assert _one({"type": "text", "rw": True, "class": "time"}).platform == "time"
+    assert _one({"type": "text", "class": "time"}).platform == "sensor"
+    assert _one({"type": "text", "rw": True}).platform == "text"
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("07:30", (7, 30, 0)), ("7:05", (7, 5, 0)), ("23:59", (23, 59, 0)), (" 00:00 ", (0, 0, 0)),
+    ("12:00:30", (12, 0, 30)),
+])
+def test_time_of_day_reads_24_hour_text(text, expected):
+    got = time_of_day(text)
+    assert (got.hour, got.minute, got.second) == expected
+
+
+@pytest.mark.parametrize("text", ["24:00", "12:60", "7", "7:5", "07:30 PM", "", None, 730])
+def test_time_of_day_refuses_what_is_not_one(text):
+    assert time_of_day(text) is None

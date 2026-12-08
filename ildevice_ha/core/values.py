@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+import re
+from datetime import time
 from typing import Any
 
 from .descriptor import Prop
@@ -47,6 +49,19 @@ def decode_value(prop: Prop, payload: str | bytes | None) -> Any:
     if prop.type in ("select", "text"):
         return text
     return None  # a trigger never has a value
+
+
+_TIME_OF_DAY = re.compile(r"(\d{1,2}):(\d{2})(?::(\d{2}))?")
+
+
+def time_of_day(value: Any) -> time | None:
+    """A `time` text (`HH:MM`, 24-hour) as a time of day, or `None` when it is not one."""
+    if not isinstance(value, str) or not (m := _TIME_OF_DAY.fullmatch(value.strip())):
+        return None
+    hour, minute, second = int(m[1]), int(m[2]), int(m[3] or 0)
+    if hour > 23 or minute > 59 or second > 59:
+        return None
+    return time(hour, minute, second)
 
 
 def number_text(value: float) -> str:

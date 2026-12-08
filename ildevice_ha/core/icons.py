@@ -165,6 +165,7 @@ _BY_PLATFORM = {
     "number": "mdi:numeric",
     "select": "mdi:format-list-bulleted-type",
     "text": "mdi:form-textbox",
+    "time": "mdi:clock-outline",
     "button": "mdi:gesture-tap-button",
     "event": "mdi:gesture-tap",
     "image": "mdi:image-outline",

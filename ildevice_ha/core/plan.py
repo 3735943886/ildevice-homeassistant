@@ -168,6 +168,8 @@ def _plain(prop: Prop, unique_id: str) -> EntitySpec:
             return EntitySpec(platform="sensor", device_class="enum", options=prop.options, **common)
         case "text", False if prop.klass == "datetime":
             return EntitySpec(platform="sensor", device_class="timestamp", **common)
+        case "text", True if prop.klass == "time":
+            return EntitySpec(platform="time", **common)
         case "text", rw:
             return EntitySpec(platform="text" if rw else "sensor", **common)
         case "event", _:
