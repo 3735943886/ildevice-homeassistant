@@ -1074,3 +1074,324 @@ async def test_rusthinq_device_descriptor_is_offered_added_and_removed(hass, mqt
     async_fire_mqtt_message(hass, topic, "")
     await hass.async_block_till_done()
     assert device_ids(hass) == set()
+
+
+# ---- a property that moves to another platform ------------------------------------------
+
+
+def dnd_doc(time_class: bool) -> dict:
+    doc = descriptor("DHUM_056905_WW", "dhum1")
+    doc["props"]["dnd_start"] = {"type": "text", "rw": True, "label": "Do not disturb start",
+                                 **({"class": "time"} if time_class else {})}
+    return doc
+
+
+async def test_a_property_that_moves_platform_takes_its_entity_id_and_settings_along(hass, mqtt_mock):
+    """A text that becomes a time (or any property planned on another platform) keeps its unique id; the registry
+    entry of the old platform goes, and the new one takes its entity id and what the user set on it."""
+    await setup(hass)
+    announce(hass, dnd_doc(False))
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    text_id = entity_id(hass, "text", "dhum1-dnd_start")
+    registry.async_update_entity(text_id, new_entity_id="text.study_dnd_start", name="DND from", icon="mdi:sleep",
+                                 hidden_by=er.RegistryEntryHider.USER)
+    registry.async_update_entity_options("text.study_dnd_start", "conversation", {"should_expose": True})
+    registry.async_update_entity_options("text.study_dnd_start", "text", {"mode": "text"})
+    await hass.async_block_till_done()
+
+    announce(hass, dnd_doc(True))
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("text", DOMAIN, "dhum1-dnd_start") is None
+    moved = registry.async_get("time.study_dnd_start")
+    assert moved is not None and moved.unique_id == "dhum1-dnd_start"
+    assert (moved.name, moved.icon, moved.hidden_by) == ("DND from", "mdi:sleep", er.RegistryEntryHider.USER)
+    assert moved.options.get("conversation") == {"should_expose": True}
+    assert moved.options.get("text") == {"mode": "text"}  # ignored by the time entity, back with a move back
+    value(hass, "dhum1", "available", "true")
+    value(hass, "dhum1", "dnd_start", "22:30")
+    await hass.async_block_till_done()
+    assert hass.states.get("time.study_dnd_start").state == "22:30:00"
+
+    announce(hass, dnd_doc(False))  # and back, as a producer without the class makes it
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("time", DOMAIN, "dhum1-dnd_start") is None
+    assert registry.async_get("text.study_dnd_start").name == "DND from"
+
+
+async def test_a_user_set_device_class_and_sensor_options_survive_a_round_trip(hass, mqtt_mock):
+    """A sensor whose class and unit the user set becomes a writable number and then a sensor again."""
+    await setup(hass)
+    doc = descriptor("DHUM_056905_WW", "dhum1")
+    doc["props"]["level"] = {"type": "number", "label": "Level"}
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    sensor_id = entity_id(hass, "sensor", "dhum1-level")
+    registry.async_update_entity(sensor_id, device_class="humidity")
+    registry.async_update_entity_options(sensor_id, "sensor", {"display_precision": 2})
+    doc["props"]["level"]["rw"] = True
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    number = registry.async_get(entity_id(hass, "number", "dhum1-level"))
+    assert number.device_class == "humidity"
+    registry.deleted_entities.clear()  # as a Home Assistant version that keeps none of it in deleted entries
+    doc["props"]["level"]["rw"] = False
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    sensor = registry.async_get(entity_id(hass, "sensor", "dhum1-level"))
+    assert sensor.device_class == "humidity"
+    assert sensor.options.get("sensor") == {"display_precision": 2}
+
+
+async def test_a_device_class_reset_on_the_way_stays_reset(hass, mqtt_mock):
+    await setup(hass)
+    doc = descriptor("DHUM_056905_WW", "dhum1")
+    doc["props"]["level"] = {"type": "number", "label": "Level"}
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    registry.async_update_entity(entity_id(hass, "sensor", "dhum1-level"), device_class="humidity")
+    doc["props"]["level"]["rw"] = True
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    registry.async_update_entity(entity_id(hass, "number", "dhum1-level"), device_class=None)
+    doc["props"]["level"]["rw"] = False
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    assert registry.async_get(entity_id(hass, "sensor", "dhum1-level")).device_class is None
+
+
+async def test_a_device_class_the_platform_on_the_way_cannot_take_comes_back(hass, mqtt_mock):
+    """A sensor with a user-set timestamp class (number has none) becomes a writable number and a sensor again."""
+    await setup(hass)
+    doc = descriptor("DHUM_056905_WW", "dhum1")
+    doc["props"]["level"] = {"type": "number", "label": "Level"}
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    registry.async_update_entity(entity_id(hass, "sensor", "dhum1-level"), device_class="timestamp")
+    doc["props"]["level"]["rw"] = True
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    assert registry.async_get(entity_id(hass, "number", "dhum1-level")).device_class is None
+    registry.deleted_entities.clear()
+    doc["props"]["level"]["rw"] = False
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    sensor = registry.async_get(entity_id(hass, "sensor", "dhum1-level"))
+    assert sensor.device_class == "timestamp"
+    assert DOMAIN not in sensor.options
+
+
+async def test_a_class_set_on_the_way_replaces_the_parked_one(hass, mqtt_mock):
+    await setup(hass)
+    doc = descriptor("DHUM_056905_WW", "dhum1")
+    doc["props"]["level"] = {"type": "number", "label": "Level"}
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    registry.async_update_entity(entity_id(hass, "sensor", "dhum1-level"), device_class="timestamp")
+    doc["props"]["level"]["rw"] = True
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    number_id = entity_id(hass, "number", "dhum1-level")
+    registry.async_update_entity(number_id, device_class="duration")
+    await hass.async_block_till_done()
+    registry.deleted_entities.clear()
+    doc["props"]["level"]["rw"] = False
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    assert registry.async_get(entity_id(hass, "sensor", "dhum1-level")).device_class == "duration"
+
+
+async def test_a_stale_class_restored_on_the_way_does_not_replace_the_parked_one(hass, mqtt_mock):
+    """number (duration) -> sensor, the sensor set to timestamp, then number (restored with duration) -> sensor."""
+    await setup(hass)
+    doc = descriptor("DHUM_056905_WW", "dhum1")
+    doc["props"]["level"] = {"type": "number", "label": "Level", "rw": True}
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    registry.async_update_entity(entity_id(hass, "number", "dhum1-level"), device_class="duration")
+    doc["props"]["level"]["rw"] = False
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    registry.async_update_entity(entity_id(hass, "sensor", "dhum1-level"), device_class="timestamp")
+    doc["props"]["level"]["rw"] = True
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    doc["props"]["level"]["rw"] = False
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    assert registry.async_get(entity_id(hass, "sensor", "dhum1-level")).device_class == "timestamp"
+
+
+def dhum1_device(hass, entry):
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    return next(d for d in devices if (DOMAIN, "dhum1") in d.identifiers)
+
+
+async def test_entries_on_both_platforms_are_both_left_as_they_are(hass, mqtt_mock):
+    """Both entries there (a version without this created the time entity beside the text one): which was in use
+    last is recorded nowhere, and a descriptor replayed at a start can be older than the registry (here the text
+    one, before the live time one), so neither entry is changed or removed."""
+    entry = await setup(hass)
+    registry = er.async_get(hass)
+    announce(hass, dnd_doc(False))
+    await hass.async_block_till_done()
+    stale = entity_id(hass, "text", "dhum1-dnd_start")
+    registry.async_update_entity(stale, name="old name")
+    current = registry.async_get_or_create("time", DOMAIN, "dhum1-dnd_start", config_entry=entry,
+                                           device_id=dhum1_device(hass, entry).id, suggested_object_id="user_custom_dnd")
+    registry.async_update_entity(current.entity_id, name="new name")
+    registry.async_update_entity_options(current.entity_id, "conversation", {"should_expose": True})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    announce(hass, dnd_doc(False))
+    await hass.async_block_till_done()
+    announce(hass, dnd_doc(True))
+    await hass.async_block_till_done()
+    assert registry.async_get(stale).name == "old name"
+    kept = registry.async_get("time.user_custom_dnd")
+    assert kept.name == "new name"
+    assert kept.options.get("conversation") == {"should_expose": True}
+    assert hass.states.get("time.user_custom_dnd") is not None
+
+
+async def test_a_planned_entry_the_integration_disabled_is_enabled_beside_the_enabled_old_one(hass, mqtt_mock):
+    """A time entry left disabled by the integration, beside the enabled text in use: the time entry is enabled so
+    a working control remains, and keeps the settings the user may have given it; the text entry stays too."""
+    entry = await setup(hass)
+    registry = er.async_get(hass)
+    announce(hass, dnd_doc(False))
+    await hass.async_block_till_done()
+    text_id = entity_id(hass, "text", "dhum1-dnd_start")
+    registry.async_update_entity(text_id, name="DND from")
+    time_id = registry.async_get_or_create(
+        "time", DOMAIN, "dhum1-dnd_start", config_entry=entry, device_id=dhum1_device(hass, entry).id,
+        suggested_object_id="user_custom_dnd", disabled_by=er.RegistryEntryDisabler.INTEGRATION).entity_id
+    registry.async_update_entity(time_id, name="mine", icon="mdi:bed")
+    registry.async_update_entity_options(time_id, "conversation", {"should_expose": True})
+    announce(hass, dnd_doc(True))
+    await hass.async_block_till_done()
+    kept = registry.async_get("time.user_custom_dnd")
+    assert (kept.name, kept.icon, kept.disabled_by) == ("mine", "mdi:bed", None)
+    assert kept.options.get("conversation") == {"should_expose": True}
+    assert hass.states.get("time.user_custom_dnd") is not None
+    assert registry.async_get(text_id).name == "DND from"
+
+
+async def test_an_option_removed_on_the_way_does_not_come_back_from_a_deleted_entry(hass, mqtt_mock):
+    """Home Assistant restores a deleted entry's options when it is created again: time, then text, then time again
+    must end with the text's options, not the first time entry's."""
+    await setup(hass)
+    registry = er.async_get(hass)
+    announce(hass, dnd_doc(True))
+    await hass.async_block_till_done()
+    registry.async_update_entity_options(entity_id(hass, "time", "dhum1-dnd_start"), "conversation",
+                                         {"should_expose": True})
+    announce(hass, dnd_doc(False))
+    await hass.async_block_till_done()
+    text_id = entity_id(hass, "text", "dhum1-dnd_start")
+    assert registry.async_get(text_id).options.get("conversation") == {"should_expose": True}
+    registry.async_update_entity_options(text_id, "conversation", None)
+    announce(hass, dnd_doc(True))
+    await hass.async_block_till_done()
+    assert "conversation" not in registry.async_get(entity_id(hass, "time", "dhum1-dnd_start")).options
+
+
+def several_old_entries(hass, entry, text_disabled, time_disabled):
+    """Text and time both left from before, then the property becomes read only (a sensor)."""
+    registry = er.async_get(hass)
+    text_id = entity_id(hass, "text", "dhum1-dnd_start")
+    registry.async_update_entity(text_id, name="text name", disabled_by=text_disabled)
+    time_id = registry.async_get_or_create(
+        "time", DOMAIN, "dhum1-dnd_start", config_entry=entry, device_id=dhum1_device(hass, entry).id,
+        suggested_object_id="study_dnd_start", disabled_by=time_disabled).entity_id
+    registry.async_update_entity(time_id, name="time name")
+    doc = dnd_doc(True)
+    doc["props"]["dnd_start"]["rw"] = False
+    announce(hass, doc)
+    return text_id, time_id
+
+
+async def test_of_several_old_entries_none_is_chosen(hass, mqtt_mock):
+    """Which of several old entries was in use is recorded nowhere (an enabled one can be stale beside the user's
+    disabled current one): none moves or goes, and the new entity starts on its own."""
+    entry = await setup(hass)
+    announce(hass, dnd_doc(False))
+    await hass.async_block_till_done()
+    text_id, time_id = several_old_entries(hass, entry, None, er.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    assert registry.async_get(text_id).name == "text name"
+    assert registry.async_get(time_id).disabled_by is er.RegistryEntryDisabler.USER
+    sensor = registry.async_get(entity_id(hass, "sensor", "dhum1-dnd_start"))
+    assert (sensor.name, sensor.disabled_by) == (None, None)
+
+
+async def test_when_every_old_entry_is_disabled_the_new_one_starts_disabled(hass, mqtt_mock):
+    entry = await setup(hass)
+    announce(hass, dnd_doc(False))
+    await hass.async_block_till_done()
+    text_id, time_id = several_old_entries(hass, entry, er.RegistryEntryDisabler.USER, er.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    sensor_id = entity_id(hass, "sensor", "dhum1-dnd_start")
+    assert registry.async_get(sensor_id).disabled_by is not None
+    assert hass.states.get(sensor_id) is None
+    assert registry.async_get(text_id) is not None and registry.async_get(time_id) is not None
+
+
+async def test_a_hub_embedded_without_an_entry_id_moves_its_devices_entries(hass):
+    """`build_hub` without `entry_id` (as the README embeds it): the device is looked up under the host domain's
+    config entries."""
+    from ildevice_ha.core import parse_descriptor, plan_entities, resolve_topics
+    from ildevice_ha.core.memory import InProcessTransport
+    from ildevice_ha.core.model import Device
+    from ildevice_ha.hub import IlHub
+
+    entry = MockConfigEntry(domain="embedded_host")
+    entry.add_to_hass(hass)
+    hub = IlHub(hass, "il", 0, {}, transport=InProcessTransport(), platform="embedded_host")
+    desc = parse_descriptor({"id": "embedded1", "props": {"at": {"type": "text", "rw": True, "class": "time"}}})
+    dev = Device(desc, {}, resolve_topics(desc), plan_entities(desc))
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id,
+                                                    identifiers={("embedded_host", "embedded1")})
+    registry = er.async_get(hass)
+    old = registry.async_get_or_create("text", "embedded_host", dev.specs[0].unique_id, config_entry=entry,
+                                       device_id=device.id, suggested_object_id="embedded_at")
+    registry.async_update_entity(old.entity_id, name="At")
+    hub._carry_moved_entities(dev)
+    assert registry.async_get(old.entity_id) is None
+    assert registry.async_get("time.embedded_at").name == "At"
+
+
+async def test_another_devices_entry_under_the_same_unique_id_is_left_alone(hass, mqtt_mock):
+    """Aliases can give two devices the same unique id (device a-b property c, device a property b_c): another
+    device's text is not this device's old entry, so its time entity leaves it alone."""
+    entry = await setup(hass)
+    other = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, "other")})
+    registry = er.async_get(hass)
+    theirs = registry.async_get_or_create("text", DOMAIN, "dhum1-dnd_start", config_entry=entry, device_id=other.id)
+    registry.async_update_entity(theirs.entity_id, name="theirs")
+    announce(hass, dnd_doc(True))
+    await hass.async_block_till_done()
+    assert registry.async_get(theirs.entity_id).name == "theirs"
+
+
+async def test_a_moved_property_keeps_its_own_entity_id_when_the_old_one_is_taken(hass, mqtt_mock):
+    await setup(hass)
+    announce(hass, dnd_doc(False))
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    registry.async_update_entity(entity_id(hass, "text", "dhum1-dnd_start"), new_entity_id="text.study_dnd_start",
+                                 name="DND from")
+    hass.states.async_set("time.study_dnd_start", "00:00:00")
+    announce(hass, dnd_doc(True))
+    await hass.async_block_till_done()
+    tid = entity_id(hass, "time", "dhum1-dnd_start")
+    assert tid != "time.study_dnd_start"
+    assert registry.async_get(tid).name == "DND from"
+    assert registry.async_get_entity_id("text", DOMAIN, "dhum1-dnd_start") is None
