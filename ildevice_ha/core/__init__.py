@@ -11,7 +11,7 @@ from .model import Device, IlModel, Sink, parse_aliases
 from .plan import EntitySpec, plan_entities
 from .topics import Topics, resolve_topics
 from .transport import CallLater, Message, Transport
-from .values import decode_value, encode_command
+from .values import decode_value, encode_command, time_of_day
 
 __all__ = [
     "CallLater",
@@ -32,4 +32,5 @@ __all__ = [
     "parse_descriptor",
     "plan_entities",
     "resolve_topics",
+    "time_of_day",
 ]

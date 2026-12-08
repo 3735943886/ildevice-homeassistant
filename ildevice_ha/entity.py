@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
+from datetime import time
 from enum import IntFlag, StrEnum
 from typing import Any
 
@@ -58,6 +59,7 @@ from homeassistant.components.sensor import (
 from homeassistant.components.siren import SirenEntity, SirenEntityFeature
 from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
 from homeassistant.components.text import TextEntity
+from homeassistant.components.time import TimeEntity
 from homeassistant.components.vacuum import (
     StateVacuumEntity,
     VacuumActivity,
@@ -81,7 +83,7 @@ from homeassistant.util.percentage import (
     percentage_to_ordered_list_item,
 )
 
-from .core import EntitySpec, Prop, encode_command
+from .core import EntitySpec, Prop, encode_command, time_of_day
 from .core.plan import VALUE
 from .core.topics import set_topic
 from .hub import Device, IlHub, event_signal, signal
@@ -315,6 +317,17 @@ class IlText(IlEntity, TextEntity):
 
     async def async_set_value(self, value: str) -> None:
         await self._write(VALUE, value)
+
+
+class IlTime(IlEntity, TimeEntity):
+    """A writable `text` of class `time`: the device takes and reports 24-hour `HH:MM`."""
+
+    @property
+    def native_value(self) -> time | None:
+        return time_of_day(self._v())
+
+    async def async_set_value(self, value: time) -> None:
+        await self._write(VALUE, value.strftime("%H:%M"))
 
 
 class IlButton(IlEntity, ButtonEntity):
@@ -843,6 +856,7 @@ ENTITY_CLASSES: dict[str, type[IlEntity]] = {
     "siren": IlSiren,
     "switch": IlSwitch,
     "text": IlText,
+    "time": IlTime,
     "vacuum": IlVacuum,
     "valve": IlValve,
 }

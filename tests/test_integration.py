@@ -131,6 +131,26 @@ async def test_the_dehumidifier_becomes_a_humidifier_and_its_plain_entities(hass
     assert device.manufacturer == "LG" and device.model == "DHUM_056905_WW"
 
 
+async def test_a_time_text_is_a_time_entity_that_writes_hh_mm(hass, mqtt_mock):
+    await setup(hass)
+    doc = descriptor("DHUM_056905_WW", "dhum1")
+    doc["props"]["dnd_start"] = {"type": "text", "rw": True, "class": "time", "label": "Do not disturb start"}
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    value(hass, "dhum1", "available", "true")
+    value(hass, "dhum1", "dnd_start", "22:30")
+    await hass.async_block_till_done()
+
+    tid = entity_id(hass, "time", "dhum1-dnd_start")
+    assert hass.states.get(tid).state == "22:30:00"
+    await hass.services.async_call("time", "set_value", {"entity_id": tid, "time": "07:05:00"}, blocking=True)
+    assert_published(mqtt_mock, "rusthinq/dhum1/dnd_start/set", "07:05")
+
+    value(hass, "dhum1", "dnd_start", "garbage")
+    await hass.async_block_till_done()
+    assert hass.states.get(tid).state == "unknown"
+
+
 async def test_commands_go_to_the_set_topics_in_the_wire_form(hass, mqtt_mock):
     await setup(hass)
     mqtt = mqtt_mock
