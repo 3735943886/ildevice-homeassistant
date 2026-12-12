@@ -106,7 +106,7 @@ _ROLE_TYPES = {
     "unlatch": "trigger", "lock": "trigger", "unlock": "trigger", "opened": "binary", "alarm_state": "select", "arm_home": "trigger",
     "arm_away": "trigger", "arm_night": "trigger", "disarm": "trigger", "vacuum_state": "select",
     "start": "trigger", "pause": "trigger", "return_home": "trigger", "locate": "trigger",
-    "battery": "number",
+    "battery": "number", "operation_state": "select", "remaining_time": "number",
 }
 
 # a descriptor `class` -> the device class Home Assistant knows it as
