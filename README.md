@@ -77,7 +77,7 @@ it becomes, and the MQTT messages for commands.
   fields of its data become the attributes of that occurrence on the `event` entity (who unlocked a door,
   and how), next to `event_type`. Undeclared fields and values of the wrong type are dropped, and the next
   occurrence does not keep them.
-- An integration embedding the hub can translate its entities in its own translations. An entity's
+- Entities are translated from the catalog in this package (see [Translations](#translations)). An entity's
   translation key is the slug of the name the descriptor gives, its label or the property name made
   readable (`Cycle energy` → `cycle_energy`), since drivers label one property differently; a
   composite's is its platform. Its name goes in `entity.<platform>.<key>.name`, a select's options or
@@ -154,6 +154,8 @@ ildevice_ha/core/                 Home Assistant free: descriptor, plan (entitie
                                   the consumer model, transport interface, in-process broker, icons
 ildevice_ha/                      the Home Assistant layer: hub (the model's sink), entity classes,
                                   HA mqtt transport, attach; published to PyPI as `ildevice-homeassistant`
+ildevice_ha/translations/         the entity catalog: names, states and event types, per language
+tools/sync_translations.py        writes the catalog into the integration's translations
 custom_components/ildevice/       the integration: config flow and platforms, requiring `ildevice-homeassistant`
 tests/                            core and model tests, the ildevice vectors, and the integration
                                   in a test Home Assistant
@@ -174,8 +176,28 @@ filters and retained messages) and its own domain. It forwards the platforms lis
 `const.PLATFORMS` to its config entry and hands each one's `async_add_entities` to
 `hub.register_platform`.
 
+Home Assistant reads entity translations only from an integration's own `translations/`, so an
+embedding integration keeps a copy of the catalog's `entity` section: it writes it from
+`ildevice_ha.entity_translations.entity_translations(language)` of the version it pins, adds the
+entities of its own, and checks in a test that the copy still matches.
+
 `InProcessTransport` keeps retained values but does not keep a publish history by default.
 Tests that inspect `transport.published` should construct it with `record_published=True`.
+
+## Translations
+
+Entity names, select options, enum states and event types are translated in one place:
+`ildevice_ha/translations/entity.<lang>.json`, the `entity` section of Home Assistant's translation
+files, now in English and Korean. Its keys are the translation keys above, so one entry names the
+same property for every producer whose descriptor names it that way; most come from the rusthinq
+drivers today. Every integration that names entities through this hub takes its entity names from
+here, this one and embedding integrations alike: change a name or add a language here, not in
+their `translations/`.
+
+After editing the catalog, run `python tools/sync_translations.py` to write it into
+`custom_components/ildevice/strings.json` and `translations/`; `tests/test_translations.py` fails
+while they differ. A new language needs `entity.<lang>.json`, an entry in `LANGUAGES` and a
+`translations/<lang>.json` with the integration's own sections translated.
 
 ## Specification baseline
 
