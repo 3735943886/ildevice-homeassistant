@@ -9,7 +9,9 @@ description = "The IL device consumer for Home Assistant: IL descriptors become 
 readme = "README.md"
 # Home Assistant 2025.1 (hacs.json) runs on Python 3.12; the tests need a newer one.
 requires-python = ">=3.12"
-license = "MIT"
+# The code is MIT; ildevice_ha/translations is a copy of ildevice-translations, GPL-2.0-or-later.
+license = "MIT AND GPL-2.0-or-later"
+license-files = ["LICENSE", "ildevice_ha/translations/COPYING"]
 dependencies = []   # `ildevice_ha.core` needs nothing; the Home Assistant layer runs inside Home Assistant
 
 [project.urls]
