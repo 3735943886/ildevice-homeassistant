@@ -77,7 +77,7 @@ it becomes, and the MQTT messages for commands.
   fields of its data become the attributes of that occurrence on the `event` entity (who unlocked a door,
   and how), next to `event_type`. Undeclared fields and values of the wrong type are dropped, and the next
   occurrence does not keep them.
-- An integration embedding the hub can translate its entities in its own translations. An entity's
+- Entities are translated from the ildevice-translations catalog (see [Translations](#translations)). An entity's
   translation key is the slug of the name the descriptor gives, its label or the property name made
   readable (`Cycle energy` → `cycle_energy`), since drivers label one property differently; a
   composite's is its platform. Its name goes in `entity.<platform>.<key>.name`, a select's options or
@@ -154,6 +154,8 @@ ildevice_ha/core/                 Home Assistant free: descriptor, plan (entitie
                                   the consumer model, transport interface, in-process broker, icons
 ildevice_ha/                      the Home Assistant layer: hub (the model's sink), entity classes,
                                   HA mqtt transport, attach; published to PyPI as `ildevice-homeassistant`
+ildevice_ha/translations/         a copy of ildevice-translations (GPL-2.0-or-later), at the commit in SOURCE.json
+tools/sync_translations.py        vendors the catalog and writes it into the integration's translations
 custom_components/ildevice/       the integration: config flow and platforms, requiring `ildevice-homeassistant`
 tests/                            core and model tests, the ildevice vectors, and the integration
                                   in a test Home Assistant
@@ -174,10 +176,36 @@ filters and retained messages) and its own domain. It forwards the platforms lis
 `const.PLATFORMS` to its config entry and hands each one's `async_add_entities` to
 `hub.register_platform`.
 
+Home Assistant reads entity translations only from an integration's own `translations/`, so an
+embedding integration keeps a copy of the catalog's `entity` section: it writes it from
+`ildevice_ha.entity_translations.entity_translations(language)` of the version it pins, adds the
+entities of its own, and checks in a test that the copy still matches.
+
 `InProcessTransport` keeps retained values but does not keep a publish history by default.
 Tests that inspect `transport.published` should construct it with `record_published=True`.
 
-## Specification baseline
+## Translations
+
+Entity names, select options, enum states and event types come from
+[ildevice-translations](https://github.com/3735943886/ildevice-translations), a catalog in no
+platform's shape. Change a name or add a language there, not here. `ildevice_ha/translations/`
+holds an unedited copy of it at the commit in `SOURCE.json`, and
+`ildevice_ha.entity_translations.entity_translations(language)` turns it into the `entity` section of
+Home Assistant's translations:
+
+- A property's name goes to every platform an entity of one property can be (`NAMED_PLATFORMS`).
+- Its states go to `select` and `sensor`.
+- Its event types go to `event`.
+- A composite role's states go to that composite's attribute (`ROLE_ATTRIBUTES`: climate
+  `fan_mode` ← `fan_speed`, humidifier `mode` ← `mode`).
+
+To take a new catalog commit, run `python tools/sync_translations.py --update ../ildevice-translations`
+on a clean checkout of it. Without `--update`, the script only writes the catalog into
+`custom_components/ildevice/strings.json` and `translations/`. `tests/test_translations.py` fails
+while those files differ from the catalog. A new language in the catalog needs a
+`translations/<lang>.json` here with the integration's own sections translated.
+
+## Specification baseline## Specification baseline
 
 The MQTT consumer is tested against the conformance vectors of ildevice specification **v0.1.0** (draft `il: 0`),
 commit [bc51a9e](https://github.com/3735943886/ildevice/tree/bc51a9ef8ac46770f67a02722c5c92907d1019ee).
@@ -201,3 +229,8 @@ python3.14 -m venv .venv
   repository. It looks for a checkout at `../ildevice`, or at `$ILDEVICE`, and is skipped without
   one.
 
+
+## License
+
+MIT ([LICENSE](LICENSE)), except `ildevice_ha/translations/`: a copy of ildevice-translations,
+GPL-2.0-or-later ([COPYING](ildevice_ha/translations/COPYING)). The wheel carries both.
