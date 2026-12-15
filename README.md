@@ -200,7 +200,8 @@ Home Assistant's translations:
   `fan_mode` ← `fan_speed`, humidifier `mode` ← `mode`).
 
 To take a new catalog commit, run `python tools/sync_translations.py --update ../ildevice-translations`
-on a clean checkout of it. Without `--update`, the script only writes the catalog into
+on a clean checkout of it. A release refuses to run while the vendored catalog differs from
+ildevice-translations master, so every release carries the newest translations. Without `--update`, the script only writes the catalog into
 `custom_components/ildevice/strings.json` and `translations/`. `tests/test_translations.py` fails
 while those files differ from the catalog. A new language in the catalog needs a
 `translations/<lang>.json` here with the integration's own sections translated.

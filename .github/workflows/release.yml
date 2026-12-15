@@ -1,6 +1,7 @@
 name: Release
 
-# A pushed tag `v<version>` (e.g. v0.0.1) is the release trigger: tests run first, the tag is
+# A pushed tag `v<version>` (e.g. v0.0.1) is the release trigger: the vendored translations must match
+# ildevice-translations master, tests run, the tag is
 # checked against manifest.json so a stray tag can't ship the wrong version, the
 # `ildevice-homeassistant` package goes to PyPI (the manifest requires it, so it must exist before
 # HACS sees the release), and only then is the GitHub release made, with the integration folder
@@ -21,6 +22,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: 3735943886/ildevice-translations
+          ref: master
+          path: .ildevice-translations
+      # A release carries the newest translations: the vendored catalog must match ildevice-translations master.
+      # Compared by content, so a commit there that changes no translation does not hold a release back.
+      - name: The vendored translations are the newest
+        run: |
+          stale=0
+          for path in .ildevice-translations/translations/*.json .ildevice-translations/COPYING; do
+            name="$(basename "$path")"
+            if ! cmp -s "$path" "ildevice_ha/translations/$name"; then
+              echo "::error::ildevice_ha/translations/$name differs from ildevice-translations master"
+              stale=1
+            fi
+          done
+          for path in ildevice_ha/translations/*.json; do
+            name="$(basename "$path")"
+            if [ "$name" != SOURCE.json ] && [ ! -e ".ildevice-translations/translations/$name" ]; then
+              echo "::error::ildevice_ha/translations/$name is gone from ildevice-translations master"
+              stale=1
+            fi
+          done
+          if [ "$stale" = 1 ]; then
+            echo "::error::Run python tools/sync_translations.py --update <ildevice-translations checkout at master>, commit, and tag again."
+            exit 1
+          fi
       - uses: actions/checkout@v7
         with:
           repository: 3735943886/ildevice
