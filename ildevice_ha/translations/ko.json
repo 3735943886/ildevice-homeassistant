@@ -1,5 +1,16 @@
 {
   "properties": {
+    "activity": {
+      "name": "동작 상태",
+      "states": {
+        "cleaning": "청소 중",
+        "docked": "충전대",
+        "error": "오류",
+        "idle": "대기 중",
+        "paused": "일시정지",
+        "returning": "충전대로 복귀 중"
+      }
+    },
     "add_garment": {
       "name": "빨래 추가"
     },
@@ -119,6 +130,18 @@
     },
     "average_power_last_15_min": {
       "name": "평균 전력 (15분)"
+    },
+    "battery": {
+      "name": "배터리"
+    },
+    "battery_level": {
+      "name": "배터리 잔량",
+      "states": {
+        "critical": "매우 부족",
+        "high": "충분",
+        "low": "부족",
+        "medium": "보통"
+      }
     },
     "bottom_compartment_mode": {
       "name": "하칸",
@@ -631,19 +654,6 @@
     },
     "error": {
       "name": "오류",
-      "events": {
-        "door_close_error": "도어 닫힘 오류",
-        "door_open_error": "문 열림",
-        "le2_error": "LE2 오류",
-        "le_error": "LE 오류",
-        "need_water_drain": "물을 비우세요",
-        "need_water_replenishment": "물을 채우세요",
-        "steam_heat_error": "스팀 히터 오류",
-        "temperature_sensor_error": "온도계 오류",
-        "unknown_error": "제품에 주의가 필요합니다",
-        "water_leaks_error": "누수 문제",
-        "water_level_sensor_error": "물 센서 오류"
-      },
       "states": {
         "abnormal_voltage": "비정상 전압 인가 (PS)",
         "ce_error": "CE 에러",
@@ -672,6 +682,19 @@
         "vibration_sensor_fault": "vS 에러",
         "water_level_high": "물 수위 에러 (FE)",
         "water_level_not_detected": "물 수위 센서 에러 (PE)"
+      },
+      "events": {
+        "door_close_error": "도어 닫힘 오류",
+        "door_open_error": "문 열림",
+        "le2_error": "LE2 오류",
+        "le_error": "LE 오류",
+        "need_water_drain": "물을 비우세요",
+        "need_water_replenishment": "물을 채우세요",
+        "steam_heat_error": "스팀 히터 오류",
+        "temperature_sensor_error": "온도계 오류",
+        "unknown_error": "제품에 주의가 필요합니다",
+        "water_leaks_error": "누수 문제",
+        "water_level_sensor_error": "물 센서 오류"
       }
     },
     "error_message": {
@@ -1036,6 +1059,15 @@
     },
     "one_touch_deodorize": {
       "name": "원터치 탈취"
+    },
+    "operation_state": {
+      "name": "작동 상태",
+      "states": {
+        "error": "오류",
+        "paused": "일시정지",
+        "running": "작동 중",
+        "stopped": "정지"
+      }
     },
     "oven_state": {
       "name": "상태"

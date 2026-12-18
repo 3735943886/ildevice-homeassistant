@@ -1,5 +1,16 @@
 {
   "properties": {
+    "activity": {
+      "name": "Activity",
+      "states": {
+        "cleaning": "Cleaning",
+        "docked": "Docked",
+        "error": "Error",
+        "idle": "Idle",
+        "paused": "Paused",
+        "returning": "Returning"
+      }
+    },
     "add_garment": {
       "name": "Add garment"
     },
@@ -119,6 +130,18 @@
     },
     "average_power_last_15_min": {
       "name": "Average power, last 15 min"
+    },
+    "battery": {
+      "name": "Battery"
+    },
+    "battery_level": {
+      "name": "Battery level",
+      "states": {
+        "critical": "Critical",
+        "high": "High",
+        "low": "Low",
+        "medium": "Medium"
+      }
     },
     "bottom_compartment_mode": {
       "name": "Bottom compartment mode",
@@ -631,19 +654,6 @@
     },
     "error": {
       "name": "Error",
-      "events": {
-        "door_close_error": "Door closed error",
-        "door_open_error": "Door open",
-        "le2_error": "LE2 error",
-        "le_error": "LE error",
-        "need_water_drain": "Empty water",
-        "need_water_replenishment": "Fill water",
-        "steam_heat_error": "Steam heater error",
-        "temperature_sensor_error": "Thermistor error",
-        "unknown_error": "Product requires attention",
-        "water_leaks_error": "Water leakage problem",
-        "water_level_sensor_error": "Water sensor error"
-      },
       "states": {
         "abnormal_voltage": "Abnormal voltage",
         "ce_error": "Ce error",
@@ -672,6 +682,19 @@
         "vibration_sensor_fault": "Vibration sensor fault",
         "water_level_high": "Water level high",
         "water_level_not_detected": "Water level not detected"
+      },
+      "events": {
+        "door_close_error": "Door closed error",
+        "door_open_error": "Door open",
+        "le2_error": "LE2 error",
+        "le_error": "LE error",
+        "need_water_drain": "Empty water",
+        "need_water_replenishment": "Fill water",
+        "steam_heat_error": "Steam heater error",
+        "temperature_sensor_error": "Thermistor error",
+        "unknown_error": "Product requires attention",
+        "water_leaks_error": "Water leakage problem",
+        "water_level_sensor_error": "Water sensor error"
       }
     },
     "error_message": {
@@ -1036,6 +1059,15 @@
     },
     "one_touch_deodorize": {
       "name": "One-touch deodorize"
+    },
+    "operation_state": {
+      "name": "Operation state",
+      "states": {
+        "error": "Error",
+        "paused": "Paused",
+        "running": "Running",
+        "stopped": "Stopped"
+      }
     },
     "oven_state": {
       "name": "Oven state"
