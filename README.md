@@ -69,6 +69,8 @@ it becomes, and the MQTT messages for commands.
   `switch` / `number` / `select` / `text` / `button` / `event` / `image`. `class`, `series` and `category`
   become `device_class`, `state_class` and `entity_category`; a property with no device class gets
   an icon chosen from its name, unit and kind.
+- A plain property with `enabled_by_default: false` is registered as a disabled entity; enable it in Home Assistant
+  to use it. A later descriptor does not change that choice.
 - An `image` property (a robot vacuum's map, for one) is an `image` entity. Its state topic carries
   the picture itself as raw bytes, retained, of the descriptor's `content_type` (`image/png` when
   absent); each message is a new picture, and an empty payload clears it. `image` is not yet a type

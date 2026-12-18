@@ -66,6 +66,7 @@ class Prop:
     klass: str | None = None  # the property's `class`: what kind of value it is
     series: str | None = None  # "gauge" (default) or "counter"
     category: str | None = None  # "diagnostic" | "config" | None
+    enabled_by_default: bool = True  # False: registered, but out of use until the user turns it on (il.md 11.4)
     content_type: str | None = None  # an image's media type (`image/png`, `image/jpeg`, ...)
     data: dict[str, Field] | None = None
     """An event's declared `data` fields; `None` when it declares none (its occurrences are then bare kinds)."""
@@ -199,6 +200,7 @@ def _parse_prop(name: str, doc: Any) -> Prop | None:
         klass=_opt_str(doc.get("class")),
         series=_one_of(doc.get("series"), SERIES),
         category=_one_of(doc.get("category"), CATEGORIES),
+        enabled_by_default=doc.get("enabled_by_default") is not False,
         content_type=_content_type(doc),
         data=_data(doc),
         x_mqtt=_str_map(doc.get("x-mqtt")),

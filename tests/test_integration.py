@@ -1395,3 +1395,25 @@ async def test_a_moved_property_keeps_its_own_entity_id_when_the_old_one_is_take
     assert tid != "time.study_dnd_start"
     assert registry.async_get(tid).name == "DND from"
     assert registry.async_get_entity_id("text", DOMAIN, "dhum1-dnd_start") is None
+
+
+async def test_enabled_by_default_false_registers_the_entity_disabled_and_keeps_the_users_choice(hass, mqtt_mock):
+    """il.md N-2, N-3: registered but out of use; once the user enables it, a later descriptor does not undo that."""
+    doc = {"il": 0, "id": "plug9", "label": "Plug", "props": {
+        "cur_power": {"type": "number", "class": "power", "unit": "W"},
+        "refresh_interval": {"type": "number", "rw": True, "category": "config", "unit": "s", "min": 0, "max": 86400,
+                             "step": 1, "enabled_by_default": False}}}
+    await setup(hass)
+    announce(hass, doc)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    number_id = entity_id(hass, "number", "plug9-refresh_interval")
+    assert registry.async_get(number_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert hass.states.get(number_id) is None
+    assert registry.async_get(entity_id(hass, "sensor", "plug9-cur_power")).disabled_by is None
+
+    registry.async_update_entity(number_id, disabled_by=None)
+    announce(hass, {**doc, "label": "Renamed plug"})
+    await hass.async_block_till_done()
+    assert registry.async_get(number_id).disabled_by is None
+    assert hass.states.get(number_id) is not None

@@ -531,3 +531,9 @@ def test_time_of_day_reads_24_hour_text(text, expected):
 @pytest.mark.parametrize("text", ["24:00", "12:60", "7", "7:5", "07:30 PM", "", None, 730])
 def test_time_of_day_refuses_what_is_not_one(text):
     assert time_of_day(text) is None
+
+
+def test_enabled_by_default_false_starts_a_plain_entity_disabled_and_anything_else_does_not():
+    assert _one({"type": "number", "rw": True, "enabled_by_default": False}).enabled_default is False
+    assert _one({"type": "number", "rw": True}).enabled_default is True
+    assert _one({"type": "number", "rw": True, "enabled_by_default": "no"}).enabled_default is True  # not a boolean
