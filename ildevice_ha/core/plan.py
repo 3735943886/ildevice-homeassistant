@@ -43,6 +43,9 @@ class EntitySpec:
     """A condition on another property for the whole entity to accept a command."""
     icon: str | None = None
     """`mdi:...` for a plain entity that has no device class of its own to give it one (`icons.py`)."""
+    enabled_default: bool = True
+    """False: a plain entity first registered disabled, for the user to enable (il.md N-2). A composite is always
+    enabled: a producer does not turn off a property with a role (N-4)."""
 
 
 VALUE = "value"
@@ -140,7 +143,7 @@ def _category(prop: Prop) -> str | None:
 def _generic(prop: Prop, unique_id: str) -> EntitySpec:
     spec = _plain(prop, unique_id)
     icon = icon_for(spec.platform, prop.name, spec.unit, spec.device_class)
-    return replace(spec, icon=icon) if icon else spec
+    return replace(spec, icon=icon, enabled_default=prop.enabled_by_default)
 
 
 def _plain(prop: Prop, unique_id: str) -> EntitySpec:

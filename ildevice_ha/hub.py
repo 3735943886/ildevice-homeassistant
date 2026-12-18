@@ -167,7 +167,8 @@ class IlHub:
         start_disabled = self._carry_moved_entities(dev)
         for spec in dev.specs:
             entity = ENTITY_CLASSES[spec.platform](self, dev, spec)
-            if spec.unique_id in start_disabled:
+            # only for an entity registered now: Home Assistant keeps the user's later choice (N-3)
+            if spec.unique_id in start_disabled or not spec.enabled_default:
                 entity._attr_entity_registry_enabled_default = False
             dev.entities.append(entity)
             self._add(spec.platform, entity)
