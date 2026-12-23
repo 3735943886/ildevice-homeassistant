@@ -1,5 +1,16 @@
 {
   "properties": {
+    "action": {
+      "name": "동작",
+      "states": {
+        "active": "작동 중",
+        "cooling": "냉방 중",
+        "drying": "제습 중",
+        "fan": "송풍 중",
+        "idle": "대기 중",
+        "off": "꺼짐"
+      }
+    },
     "activity": {
       "name": "동작 상태",
       "states": {
@@ -11,7 +22,13 @@
         "returning": "충전대로 복귀 중"
       }
     },
+    "add_ele": {
+      "name": "누적 전력량"
+    },
     "add_garment": {
+      "name": "빨래 추가"
+    },
+    "add_load": {
       "name": "빨래 추가"
     },
     "ai_dd": {
@@ -43,8 +60,17 @@
     "air_purify": {
       "name": "공기청정"
     },
+    "air_quality": {
+      "name": "공기질"
+    },
     "air_quality_light": {
       "name": "공기청정도 조명"
+    },
+    "alarm": {
+      "name": "경보"
+    },
+    "alarm_delay_time": {
+      "name": "경보 지연 시간"
     },
     "alarm_sound": {
       "name": "제품 알림음",
@@ -55,6 +81,18 @@
         "sound_3": "알림음3",
         "sound_4": "알림음4"
       }
+    },
+    "alarm_state": {
+      "name": "경보 상태",
+      "states": {
+        "armed_away": "외출 경계",
+        "armed_home": "재실 경계",
+        "disarmed": "경계 해제",
+        "triggered": "경보 발생"
+      }
+    },
+    "alarm_time": {
+      "name": "경보 지속 시간"
     },
     "alarm_volume": {
       "name": "제품 알림음 볼륨",
@@ -90,6 +128,12 @@
     },
     "apply_remote_maintain": {
       "name": "원격제어 유지 적용"
+    },
+    "arm_away": {
+      "name": "외출 경계"
+    },
+    "arm_home": {
+      "name": "재실 경계"
     },
     "auto_air_purify": {
       "name": "공기청정 ON"
@@ -128,11 +172,21 @@
     "auto_soak": {
       "name": "자동 불림"
     },
+    "available": {
+      "name": "연결됨"
+    },
     "average_power_last_15_min": {
       "name": "평균 전력 (15분)"
     },
     "battery": {
-      "name": "배터리"
+      "name": "배터리",
+      "states": {
+        "high": "높음",
+        "low": "낮음",
+        "mid": "보통",
+        "off": "꺼짐",
+        "warning": "경고"
+      }
     },
     "battery_level": {
       "name": "배터리 잔량",
@@ -141,6 +195,27 @@
         "high": "충분",
         "low": "부족",
         "medium": "보통"
+      }
+    },
+    "battery_percentage": {
+      "name": "배터리"
+    },
+    "battery_state": {
+      "name": "배터리 상태",
+      "states": {
+        "high": "높음",
+        "low": "낮음",
+        "middle": "보통"
+      }
+    },
+    "booster_fan": {
+      "name": "부스터 팬",
+      "states": {
+        "auto": "자동",
+        "high": "강풍",
+        "low": "약풍",
+        "mid": "중풍",
+        "power": "파워풍"
       }
     },
     "bottom_compartment_mode": {
@@ -200,6 +275,16 @@
         "vegetable_salad": "야채 샐러드"
       }
     },
+    "brightness": {
+      "name": "밝기",
+      "states": {
+        "bright": "밝게",
+        "dim": "어둡게",
+        "normal": "보통",
+        "off": "꺼짐",
+        "very_bright": "아주 밝게"
+      }
+    },
     "bucket_light": {
       "name": "물통 조명"
     },
@@ -220,11 +305,38 @@
     "cancel": {
       "name": "취소"
     },
+    "charging_melody": {
+      "name": "충전 멜로디",
+      "states": {
+        "breeze": "산들산들",
+        "ice": "얼음",
+        "lucky": "행운",
+        "marble": "구슬",
+        "nebula": "성운"
+      }
+    },
     "child_lock": {
       "name": "잠금"
     },
+    "circulation_rotation": {
+      "name": "순환 회전"
+    },
+    "clean_mode": {
+      "name": "청소 모드",
+      "states": {
+        "auto": "자동",
+        "high": "강",
+        "mop": "물걸레",
+        "off": "꺼짐",
+        "standard": "표준",
+        "turbo": "터보"
+      }
+    },
     "clean_water_last_dispensed": {
       "name": "클린세척수 최근 출수량"
+    },
+    "close": {
+      "name": "닫기"
     },
     "cloud_course": {
       "name": "클라우드 코스",
@@ -255,8 +367,27 @@
     "cold_water_last_dispensed": {
       "name": "냉수 최근 출수량"
     },
+    "color": {
+      "name": "색상"
+    },
+    "color_mode": {
+      "name": "색상 모드",
+      "states": {
+        "color": "컬러",
+        "white": "화이트"
+      }
+    },
+    "color_temperature": {
+      "name": "색온도"
+    },
     "comfort_saving": {
       "name": "쾌적절전"
+    },
+    "complete_clean": {
+      "name": "꼼꼼 청소"
+    },
+    "control_back": {
+      "name": "방향 반전"
     },
     "cook_energy_this_session": {
       "name": "전력 사용량"
@@ -286,6 +417,19 @@
     },
     "cooking": {
       "name": "사용 중"
+    },
+    "countdown": {
+      "name": "카운트다운"
+    },
+    "countdown_set": {
+      "name": "타이머",
+      "states": {
+        "1h": "1시간",
+        "2h": "2시간",
+        "4h": "4시간",
+        "8h": "8시간",
+        "cancel": "취소"
+      }
     },
     "course": {
       "name": "코스",
@@ -335,7 +479,66 @@
         "wool": "울/섬세",
         "wool_delicate": "울/섬세",
         "wool_delicate_dry": "섬세 저온 건조",
-        "wool_knit": "울/니트"
+        "wool_knit": "울/니트",
+        "ai_dry": "AI 건조",
+        "air_blow": "송풍",
+        "air_dry": "자연 건조",
+        "baby_clothes": "아기옷",
+        "baby_wear": "아기옷",
+        "blanket_warm": "담요 데우기",
+        "colour_care": "컬러 케어",
+        "cotton": "면",
+        "delicate_dry": "섬세 건조",
+        "duvet": "이불",
+        "duvet_cover": "이불 커버",
+        "economy_boil": "알뜰삶음",
+        "full_load_dry": "많은 빨래 건조",
+        "functional_garments": "기능성 의류",
+        "functional_wear": "기능성",
+        "garment_refresh": "의류 리프레시",
+        "half_load_dry": "적은 빨래 건조",
+        "heavy_duty": "찌든때",
+        "heavy_soil": "찌든때",
+        "intensive_dry": "강력 건조",
+        "iron_dry": "다림질 건조",
+        "jeans": "청바지",
+        "kids_clothes": "아동복",
+        "large_dry": "대용량 건조",
+        "lingerie_wool": "란제리/울",
+        "low_temp_dry": "저온 건조",
+        "low_temp_dry_plus": "저온 건조 플러스",
+        "mist_refresh": "미스트 리프레시",
+        "mixed_garments": "혼합 의류",
+        "night_dry": "야간 건조",
+        "outdoor_refresh": "아웃도어 리프레시",
+        "pet_care": "펫케어",
+        "quick_dry": "급속 건조",
+        "quiet": "조용조용",
+        "rainy_season_dry": "장마철 건조",
+        "refresh": "리프레시",
+        "rinse_spin": "헹굼+탈수",
+        "room_dehumidify": "실내 제습",
+        "shelf_dry": "선반 건조",
+        "shirt": "셔츠",
+        "shrink_ease": "수축 완화",
+        "single_shirt": "셔츠 한 벌",
+        "small_dry": "소량 건조",
+        "small_quick": "소량 급속",
+        "speed_wash": "스피드워시",
+        "sportswear": "스포츠웨어",
+        "spot_clean": "부분 세탁",
+        "standard_plus": "표준 플러스",
+        "steam_refresh": "스팀 리프레시",
+        "steam_sterilize": "스팀 살균",
+        "thin_bedding": "얇은 이불",
+        "timed_dry": "시간 건조",
+        "towels": "타월",
+        "turbo_dry": "터보 건조",
+        "ultra_delicate": "초섬세",
+        "warm_air": "온풍",
+        "wrinkle_ease": "구김 완화",
+        "wrinkle_ease_dry": "구김 완화 건조",
+        "wrinkle_prevent": "구김 방지"
       }
     },
     "course_energy": {
@@ -464,8 +667,20 @@
     "crease_care": {
       "name": "구김 방지"
     },
+    "cur_current": {
+      "name": "전류"
+    },
+    "cur_power": {
+      "name": "전력"
+    },
+    "cur_voltage": {
+      "name": "전압"
+    },
     "current_date_display": {
       "name": "날짜 표시"
+    },
+    "current_temperature": {
+      "name": "현재 온도"
     },
     "current_time_display": {
       "name": "현재 시각 표시"
@@ -515,6 +730,9 @@
     "cycle_time": {
       "name": "코스 시간"
     },
+    "cycles_since_tub_clean": {
+      "name": "통세척 후 세탁 횟수"
+    },
     "default_amount": {
       "name": "기본 출수 용량",
       "states": {
@@ -537,6 +755,9 @@
     "delay": {
       "name": "예약"
     },
+    "delay_set": {
+      "name": "경계 지연 시간"
+    },
     "delay_to_start": {
       "name": "예약 (시간 뒤 시작)"
     },
@@ -545,6 +766,16 @@
     },
     "detergent_idx_show": {
       "name": "세제량 안내"
+    },
+    "direction": {
+      "name": "방향",
+      "states": {
+        "forward": "정방향",
+        "reverse": "역방향"
+      }
+    },
+    "disarm": {
+      "name": "경계 해제"
     },
     "display": {
       "name": "표시창 밝기",
@@ -579,6 +810,15 @@
     "door_open": {
       "name": "문 열림"
     },
+    "door_open_time": {
+      "name": "문 열림 시간"
+    },
+    "door_openings": {
+      "name": "문 열림 횟수"
+    },
+    "doorcontact_state": {
+      "name": "문"
+    },
     "download_course": {
       "name": "다운로드 코스",
       "states": {
@@ -608,7 +848,40 @@
         "uniform_care": "교복 관리",
         "wool_knit_dry": "울/니트 건조",
         "yoga_pilates_care": "요가/필라테스복 관리",
-        "yoga_pilates_dry": "요가/필라테스복 건조"
+        "yoga_pilates_dry": "요가/필라테스복 건조",
+        "air_wash": "에어워시",
+        "allergy_care": "알러지케어",
+        "baby_wear": "아기옷",
+        "bedding_care": "침구 케어",
+        "cloth_care": "의류 케어",
+        "cold_wash": "찬물 세탁",
+        "colour_care": "컬러 케어",
+        "deodorization": "탈취",
+        "eco_wash": "절약 세탁",
+        "heavy_duty": "찌든때",
+        "hygiene_wash": "위생 세탁",
+        "kids_wear": "아이옷",
+        "pet_care": "펫케어",
+        "quick_tub_clean": "빠른 통세척",
+        "quiet": "조용조용",
+        "rainy_day": "장마철",
+        "rinse_spin": "헹굼+탈수",
+        "rinse_twice": "헹굼 2회",
+        "school_uniform": "교복",
+        "shirt": "셔츠",
+        "shirt_1h": "셔츠 1시간",
+        "single_garments": "한두 벌",
+        "skin_care": "피부 케어",
+        "small_load": "소량",
+        "smart_rinse": "스마트 헹굼",
+        "speed_wash": "스피드워시",
+        "spin_only": "탈수 단독",
+        "sportswear": "스포츠웨어",
+        "static_reduce": "정전기 방지",
+        "sweat_stain": "땀 얼룩",
+        "towels": "타월",
+        "wash_dry": "세탁+건조",
+        "wrinkle_care": "구김 케어"
       }
     },
     "drum_light": {
@@ -652,6 +925,12 @@
     "energy_save": {
       "name": "절전"
     },
+    "energy_since_driver_restart": {
+      "name": "재시작 후 전력량"
+    },
+    "energy_this_cycle": {
+      "name": "이번 코스 전력량"
+    },
     "error": {
       "name": "오류",
       "states": {
@@ -681,7 +960,19 @@
         "temp_sensor_fault_2": "온도 센서 에러 (TE2)",
         "vibration_sensor_fault": "vS 에러",
         "water_level_high": "물 수위 에러 (FE)",
-        "water_level_not_detected": "물 수위 센서 에러 (PE)"
+        "water_level_not_detected": "물 수위 센서 에러 (PE)",
+        "dehumidify_kit_not_detected": "제습 키트 미감지",
+        "door_closed": "문 닫힘",
+        "fan_motor_fault": "팬 모터 고장",
+        "filter_installed": "필터 장착",
+        "internal_fan_fault": "내부 팬 고장",
+        "ir_sensor_fault": "적외선 센서 고장",
+        "low_temp_detected": "저온 감지",
+        "steam_not_operating": "스팀 작동 안 함",
+        "steam_water_refill": "스팀 물 보충",
+        "temp_sensor_fault_4": "온도 센서 고장 4",
+        "temp_sensor_fault_5": "온도 센서 고장 5",
+        "temp_sensor_fault_6": "온도 센서 고장 6"
       },
       "events": {
         "door_close_error": "도어 닫힘 오류",
@@ -761,7 +1052,8 @@
         "high": "강풍",
         "low": "약풍",
         "medium": "중풍",
-        "turbo": "파워풍"
+        "turbo": "파워풍",
+        "mid": "중풍"
       }
     },
     "fan_speed": {
@@ -778,14 +1070,33 @@
     "filter_life": {
       "name": "필터 수명"
     },
+    "filter_life_time": {
+      "name": "필터 수명"
+    },
     "filter_remaining": {
       "name": "필터 잔여량"
+    },
+    "filter_remaining_time": {
+      "name": "필터 남은 시간"
     },
     "filter_reminder": {
       "name": "필터 교체 알림"
     },
+    "filter_state": {
+      "name": "필터",
+      "states": {
+        "cleaning_needed": "청소 필요",
+        "normal": "정상"
+      }
+    },
     "filter_used": {
       "name": "필터 사용 시간"
+    },
+    "firmware_1": {
+      "name": "펌웨어 1"
+    },
+    "firmware_2": {
+      "name": "펌웨어 2"
     },
     "freezer_temperature": {
       "name": "냉동실 온도"
@@ -800,8 +1111,22 @@
         "smart_on": "스마트 안심 보관 중"
       }
     },
+    "fresh_care": {
+      "name": "프레시 케어"
+    },
+    "fresh_converter": {
+      "name": "맞춤 보관",
+      "states": {
+        "cheese": "치즈",
+        "fish": "생선",
+        "meat": "육류"
+      }
+    },
     "fridge_temperature": {
       "name": "냉장실 온도"
+    },
+    "frost": {
+      "name": "동파 방지"
     },
     "high_temp": {
       "name": "고온"
@@ -822,6 +1147,9 @@
         "dim": "어둡게",
         "off": "꺼짐"
       }
+    },
+    "internal_temperature_sensor_uncalibrated": {
+      "name": "내부 온도 (보정 전)"
     },
     "keep_last_course": {
       "name": "마지막 코스 기억"
@@ -914,6 +1242,18 @@
     },
     "left_rear_burner_timer_remaining": {
       "name": "좌측 위 화구 타이머 남은 시간"
+    },
+    "light": {
+      "name": "조명"
+    },
+    "light_brightness": {
+      "name": "조명 밝기"
+    },
+    "light_color_temperature": {
+      "name": "조명 색온도"
+    },
+    "load_level_ai_dd_0_4": {
+      "name": "세탁량"
     },
     "lower_drawer_mode": {
       "name": "하단 서랍",
@@ -1018,6 +1358,36 @@
         "vegetable_salad": "야채 샐러드"
       }
     },
+    "mode": {
+      "name": "모드",
+      "states": {
+        "auto": "자동",
+        "baby_care": "아기 케어",
+        "circulator_clean": "서큘레이터 청소",
+        "cool": "냉방",
+        "dry": "제습",
+        "dual_clean": "듀얼 청정",
+        "fan_only": "송풍",
+        "heat_cool": "냉난방",
+        "jet": "파워냉방",
+        "laundry": "빨래 건조",
+        "nature": "자연풍",
+        "normal": "일반",
+        "sleep": "취침",
+        "smart": "스마트",
+        "spot": "집중"
+      }
+    },
+    "mop_with_sucking": {
+      "name": "물걸레와 흡입",
+      "states": {
+        "mop_and_suction_together": "물걸레와 흡입 함께",
+        "mop_only": "물걸레만"
+      }
+    },
+    "muffling": {
+      "name": "음소거"
+    },
     "night_care_end_hh_mm_on_the_half_hour": {
       "name": "조용히 끝 (HH:MM, 30분 단위)"
     },
@@ -1054,11 +1424,26 @@
         "water_is_full": "물이 가득 찼습니다"
       }
     },
+    "nozzle": {
+      "name": "노즐",
+      "states": {
+        "auxiliary_inlet": "보조 흡입구",
+        "powerdrive_carpet": "파워드라이브 카펫",
+        "powerdrive_floor": "파워드라이브 바닥",
+        "powerdrive_mop": "파워드라이브 물걸레"
+      }
+    },
+    "odor": {
+      "name": "냄새"
+    },
     "off_timer": {
       "name": "꺼짐 예약"
     },
     "one_touch_deodorize": {
       "name": "원터치 탈취"
+    },
+    "open": {
+      "name": "열기"
     },
     "operation_state": {
       "name": "작동 상태",
@@ -1075,11 +1460,21 @@
     "oven_status": {
       "name": "상태"
     },
+    "passage": {
+      "name": "흡입 통로",
+      "states": {
+        "check_for_debris": "이물질 확인",
+        "normal": "정상"
+      }
+    },
     "pause": {
       "name": "일시정지"
     },
     "pause_course": {
       "name": "일시정지"
+    },
+    "pir": {
+      "name": "동작 감지"
     },
     "pm1": {
       "name": "PM1"
@@ -1092,6 +1487,9 @@
     },
     "pm2_5": {
       "name": "PM2.5"
+    },
+    "position": {
+      "name": "위치"
     },
     "power": {
       "name": "전원"
@@ -1150,6 +1548,12 @@
     },
     "preheat_phase": {
       "name": "예열"
+    },
+    "preset": {
+      "name": "프리셋",
+      "states": {
+        "program": "프로그램"
+      }
     },
     "previous_status": {
       "name": "이전 상태",
@@ -1303,8 +1707,14 @@
         "ripen": "익힘"
       }
     },
+    "rinse": {
+      "name": "헹굼"
+    },
     "rinse_aid_level": {
       "name": "린스 투입량"
+    },
+    "rinse_hold": {
+      "name": "헹굼 후 멈춤"
     },
     "rinse_spin": {
       "name": "헹굼+탈수"
@@ -1321,7 +1731,12 @@
         "standard": "표준",
         "tub_sterilize": "통살균",
         "wool": "울/섬세",
-        "wool_delicate": "울/섬세"
+        "wool_delicate": "울/섬세",
+        "ai_dry": "AI 건조",
+        "small_quick": "소량 급속",
+        "steam_refresh": "스팀 리프레시",
+        "steam_sterilize": "스팀 살균",
+        "timed_dry": "시간 건조"
       }
     },
     "setting_dry_level": {
@@ -1330,7 +1745,9 @@
         "delicate": "섬세",
         "intensive": "강력",
         "off": "꺼짐",
-        "standard": "표준"
+        "standard": "표준",
+        "low": "약",
+        "standard_plus": "표준 플러스"
       }
     },
     "setting_eco_hybrid": {
@@ -1338,7 +1755,8 @@
       "states": {
         "auto": "자동",
         "energy": "에너지",
-        "speed": "스피드"
+        "speed": "스피드",
+        "off": "꺼짐"
       }
     },
     "setting_rinse": {
@@ -1370,6 +1788,13 @@
         "max": "최강",
         "mid": "중",
         "off": "꺼짐"
+      }
+    },
+    "setting_steam": {
+      "name": "스팀 설정",
+      "states": {
+        "off": "꺼짐",
+        "on": "켜짐"
       }
     },
     "setting_temp": {
@@ -1529,8 +1954,39 @@
     "smart_grid": {
       "name": "스마트 그리드"
     },
+    "smart_learner": {
+      "name": "스마트 학습"
+    },
+    "smoke_sensor_status": {
+      "name": "연기"
+    },
+    "soil": {
+      "name": "오염도",
+      "states": {
+        "heavy": "많이",
+        "light": "조금",
+        "none": "없음",
+        "normal": "보통",
+        "pre_wash": "애벌세탁",
+        "soak": "불림"
+      }
+    },
     "sound": {
       "name": "제품 소리"
+    },
+    "speed": {
+      "name": "속도"
+    },
+    "spin": {
+      "name": "탈수",
+      "states": {
+        "extra_high": "최강",
+        "high": "강",
+        "low": "약",
+        "medium": "중",
+        "no_spin": "탈수 없음",
+        "very_low": "최약"
+      }
     },
     "standby": {
       "name": "대기 상태"
@@ -1664,7 +2120,18 @@
         "wash_complete": "세탁 완료",
         "washing": "세탁 중",
         "wrinkle_care": "구김 방지 중",
-        "wrinkle_preventing": "구김 방지 중"
+        "wrinkle_preventing": "구김 방지 중",
+        "charging": "충전 중",
+        "charging_complete": "충전 완료",
+        "detergent_dosing": "세제 투입 중",
+        "draining": "배수 중",
+        "error_auto_off": "오류로 꺼짐",
+        "freeze_protection_initial": "동파 방지 시작",
+        "freeze_protection_paused": "동파 방지 일시정지",
+        "freeze_protection_running": "동파 방지 중",
+        "initial": "시작 중",
+        "rinse_hold": "헹굼 대기 중",
+        "sensing": "감지 중"
       }
     },
     "steam": {
@@ -1685,6 +2152,9 @@
     "sterilize_tank_clean_alerts": {
       "name": "내부 살균 사용 횟수"
     },
+    "stop": {
+      "name": "정지"
+    },
     "storage_dry_time": {
       "name": "보관 시간",
       "states": {
@@ -1698,8 +2168,63 @@
     "store": {
       "name": "보관"
     },
+    "suction_force": {
+      "name": "흡입력",
+      "states": {
+        "high": "강",
+        "standard": "표준",
+        "turbo": "터보"
+      }
+    },
+    "super_cool": {
+      "name": "급속 냉각"
+    },
+    "swing_horizontal": {
+      "name": "좌우 회전"
+    },
+    "swing_vertical": {
+      "name": "상하 회전"
+    },
+    "switch": {
+      "name": "전원"
+    },
+    "switch_1": {
+      "name": "스위치 1"
+    },
+    "switch_2": {
+      "name": "스위치 2"
+    },
+    "switch_3": {
+      "name": "스위치 3"
+    },
+    "switch_alarm_light": {
+      "name": "경보 조명"
+    },
+    "switch_alarm_sound": {
+      "name": "경보음"
+    },
+    "switch_led": {
+      "name": "전원"
+    },
+    "switch_mode1": {
+      "name": "버튼 1",
+      "events": {
+        "click": "클릭",
+        "press": "누름"
+      }
+    },
+    "switch_mode2": {
+      "name": "버튼 2",
+      "events": {
+        "click": "클릭",
+        "press": "누름"
+      }
+    },
     "switch_the_cooktop_off": {
       "name": "전원 끄기"
+    },
+    "switch_usb1": {
+      "name": "USB 1"
     },
     "tank_full": {
       "name": "물통 가득 참"
@@ -1718,6 +2243,9 @@
         "cleaning": "진행 중",
         "standby": "대기 중"
       }
+    },
+    "target": {
+      "name": "희망 온도"
     },
     "target_course": {
       "name": "시작할 코스",
@@ -1864,6 +2392,23 @@
         "on": "켜짐"
       }
     },
+    "temp": {
+      "name": "물 온도",
+      "states": {
+        "30": "30℃",
+        "40": "40℃",
+        "60": "60℃",
+        "95": "95℃",
+        "cold": "냉수",
+        "none": "없음"
+      }
+    },
+    "temp_correction": {
+      "name": "온도 보정"
+    },
+    "temper_alarm": {
+      "name": "분리 감지"
+    },
     "temperature": {
       "name": "온도"
     },
@@ -1879,6 +2424,12 @@
         "high": "밝게",
         "low": "어둡게"
       }
+    },
+    "time_total": {
+      "name": "전체 이동 시간"
+    },
+    "time_use": {
+      "name": "사용 시간"
     },
     "top_compartment_mode": {
       "name": "상칸",
@@ -1900,6 +2451,21 @@
         "probiotic_kimchi_plus": "유산균 김치+",
         "ripen": "익힘"
       }
+    },
+    "top_filter_life": {
+      "name": "상단 필터 수명"
+    },
+    "top_filter_life_time": {
+      "name": "상단 필터 수명 시간"
+    },
+    "top_filter_remaining_time": {
+      "name": "상단 필터 남은 시간"
+    },
+    "tub_clean_due": {
+      "name": "통세척 필요"
+    },
+    "turbo_shot": {
+      "name": "터보샷"
     },
     "unused_water_notice": {
       "name": "장기 미사용 알림"
@@ -1947,8 +2513,20 @@
         "vegetable_fruit_medium": "야채·과일 (중)"
       }
     },
+    "use_time_one": {
+      "name": "최근 사용 시간"
+    },
     "uvnano": {
       "name": "UVnano"
+    },
+    "va_humidity": {
+      "name": "습도"
+    },
+    "va_temperature": {
+      "name": "온도"
+    },
+    "vacation": {
+      "name": "휴가 모드"
     },
     "vane_position": {
       "name": "바람 방향",
@@ -1957,6 +2535,14 @@
         "focus_middle": "중간 집중",
         "focus_top": "상단 집중",
         "standard": "표준"
+      }
+    },
+    "volume": {
+      "name": "음량",
+      "states": {
+        "high": "크게",
+        "low": "작게",
+        "normal": "보통"
       }
     },
     "wake": {
@@ -1981,6 +2567,18 @@
         "normal": "정수"
       }
     },
+    "watersensor_state": {
+      "name": "누수"
+    },
+    "weather_delay": {
+      "name": "날씨 지연",
+      "states": {
+        "24h": "24시간",
+        "48h": "48시간",
+        "72h": "72시간",
+        "cancel": "취소"
+      }
+    },
     "wind_mode": {
       "name": "공간맞춤바람",
       "states": {
@@ -1989,6 +2587,14 @@
         "manner": "매너바람",
         "off": "꺼짐",
         "study": "스터디바람"
+      }
+    },
+    "work_state": {
+      "name": "작동 상태",
+      "states": {
+        "auto": "자동",
+        "idle": "대기",
+        "manual": "수동"
       }
     }
   },
